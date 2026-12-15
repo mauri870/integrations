@@ -1,0 +1,56 @@
+sources:
+  - id: logs
+    type: file
+    supported_telemetry:
+      - logs
+    config:
+      - name: include
+        value:
+{{#each paths}}
+          - {{this}}
+{{/each}}
+      - name: start_at
+        value: beginning
+processors:
+  - id: annotate
+    type: set
+    supported_telemetry:
+      - logs
+    config:
+      - name: operations
+        value:
+          - action: upsert
+            path: log.attributes["data_stream.dataset"]
+            value: {{data_stream.dataset}}
+          - action: upsert
+            path: log.attributes["data_stream.namespace"]
+            value: {{data_stream.namespace}}
+{{#if drop_pattern}}
+  - id: drop
+    type: filter
+    supported_telemetry:
+      - logs
+    config:
+      - name: conditions
+        value:
+          - conditions:
+              - IsMatch(log.body, "{{drop_pattern}}")
+{{/if}}
+pipelines:
+  - id: main
+    supported_telemetry:
+      - logs
+    config:
+      - name: sources
+        value:
+          - logs
+      - name: processors
+        value:
+{{#if drop_pattern}}
+          - drop
+{{/if}}
+          - annotate
+      - name: routes
+        value:
+          - destinations:
+              - default

@@ -1,0 +1,45 @@
+format_version: 3.1.5
+name: log_streams
+title: Custom Logs (Streams)
+description: >-
+  Collect custom logs with a Streams unit that runs in Elastic Agent.
+type: input
+version: 0.1.0
+categories:
+  - custom
+  - custom_logs
+conditions:
+  kibana:
+    version: "^9.0.0"
+policy_templates:
+  - name: logs
+    type: logs
+    title: Custom log file
+    description: Collect your custom log files with a Streams unit.
+    input: streams
+    template_path: unit.yml.hbs
+    vars:
+      - name: paths
+        required: true
+        title: Log file path
+        description: Path to log files to be collected
+        type: text
+        multi: true
+      - name: data_stream.dataset
+        required: true
+        title: Dataset name
+        description: >
+          Set the name for your dataset. Changing the dataset will send the data to a different index.
+        type: text
+      - name: drop_pattern
+        required: false
+        title: Drop lines that match
+        description: >-
+          A regular expression. A line that matches it is dropped before it is sent, for example `^DEBUG`.
+        type: text
+icons:
+  - src: "/img/icon.svg"
+    type: "image/svg+xml"
+owner:
+  github: elastic/elastic-agent-data-plane
+  type: elastic
